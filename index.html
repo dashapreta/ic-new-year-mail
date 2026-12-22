@@ -27,6 +27,19 @@ dialog.tour::backdrop{background:transparent;backdrop-filter:none}
 .tour section{position:relative;max-height:inherit;overflow:auto;padding:12px 18px 17px}
 .tour .row:last-child svg{display:none}.tour strong{color:var(--v);font-size:13px}.tour h2{margin:4px 0;font-size:20px}.tour p{font-size:15px;line-height:1.42;margin:7px 0 16px;color:#504965}
 .tour [data-k=close]:empty,.tour .row:first-child button{min-height:32px;padding:5px}
+
+nav .learn{margin-top:0}nav .shelf{margin-top:auto}
+@media(min-width:741px){nav button{height:clamp(48px,calc((100dvh - 174px)/7),72px)}}
+@media(max-width:740px){nav .shelf{margin:0}nav button{font-size:clamp(8px,2.38vw,11px);flex:1;padding:0;gap:4px}nav button.shelf{flex:1.2}}
+dialog:has(#album){width:520px;padding:20px}
+#album h2{margin:0}#album p{color:#655e78;line-height:1.4;margin:8px 0 16px}
+#album input{width:100%;border:1px solid #ded9ed;border-radius:12px;padding:11px;cursor:text}
+#album .main{flex:none}#album .saved{padding:14px 0;border-top:1px solid #ece8f7;display:flex;align-items:center;gap:12px}
+#album canvas{display:block;width:72px;margin:0}#album .thumb{padding:0}
+#album .info{flex:1;min-width:0}#album b{display:block;overflow-wrap:anywhere}
+#album small{display:block;text-align:left;margin:6px 0 10px}
+#album .actions{display:flex;gap:6px}#album .actions button{min-height:36px;font-size:14px}
+#album output{display:block;color:#7337e6;margin:12px 0;font-size:14px}
 </style><body><header><div class=logo><svg viewBox="0 0 44 44" stroke="none" style="stroke:none"><rect width="44" height="44" rx="14" fill="#7337e6"/><path fill="#d2ffef" d="M22 4l-7 10h3l-7 8h22l-7-8h3z"/><path d="M8 16l14 10 14-10v18H8Z" fill="white"/><path stroke="#9865ed" d="M8 34l11-10m6 0 11 10"/><path fill="#ffda74" d="M22 3l1.5 3 3.5.5-2.5 2.4.5 3.5-3-1.6-3 1.6.5-3.5L17 6.5l3.5-.5Z"/></svg>Новогодняя почта ИЦ</div></header>
 <main><nav></nav><aside></aside><section id=stage><canvas id=snow></canvas><div id=scene><canvas id=card width=1200 height=1600></canvas></div><div id=status></div><div id=tools></div></section></main><dialog></dialog><div id=toast></div>
 <script>
@@ -76,7 +89,14 @@ const man=line('M18 45L50 55 82 45M50 46V66L31 87M50 66L69 87','#cb8552',21)+b(5
 addSVG('Праздник','Пряник',man);window.cookieArt=assets.pop();
 }
 refine()
-async function outline(){
+const whiteLogo=canvas(160,193);async function outline(){
+ const wc=whiteLogo.getContext('2d');wc.drawImage(logo,0,0,160,193);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,160,193);
+ const snow=assets[82],im=new Image();im.src=snow[2];await im.decode();
+ const fixed=canvas(im.width,im.height),cc=fixed.getContext('2d');
+ cc.drawImage(im,0,0);cc.globalCompositeOperation='source-over';
+ cc.beginPath();cc.moveTo(307,782);cc.quadraticCurveTo(340,712,382,786);cc.lineTo(382,788);cc.lineTo(307,788);cc.closePath();cc.clip();
+ cc.clearRect(307,730,75,60);cc.translate(868,0);cc.scale(-1,1);cc.drawImage(im,0,0);
+ snow[2]=fixed.toDataURL();
 await Promise.all(assets.map(async(a,i)=>{
  if(a[0]!=='Праздник'&&a[0]!=='Детали')return;
  let im=new Image();im.src=a[2];await im.decode();
@@ -144,7 +164,15 @@ return {W:width+10,H:s*1.2*lines.length+5,s,lines,space}}
 for(let p of o.t.split('\n')){let str='';for(let word of p.split(/( +)/)){if(str&&c.measureText(str+word).width+(str.length+word.length)*space>262){lines.push(str.trim());str=''}for(let ch of word){if(c.measureText(str+ch).width+(str.length+1)*space>262){lines.push(str);str=''}str+=ch}}lines.push(str.trim())}
 width=Math.max(12,...lines.map(t=>c.measureText(t).width+t.length*space));if(lines.length*s*1.2<350||s<=4)break;s--}while(true);
 let pad=o.pad&&o.pad!=='off';return {W:width+(pad?22:10),H:s*1.2*lines.length+(pad?15:5),s,lines,space}}
-function bound(o){let {W,H}=layout(ctx,o),a=Math.abs(Math.cos(o.a*Math.PI/180)),b=Math.abs(Math.sin(o.a*Math.PI/180)),x=(W*a+H*b)/2+4,y=(H*a+W*b)/2+4;if(x>150||y>200){o.s*=Math.min(146/x,196/y);x=Math.min(x,150);y=Math.min(y,200)}o.x=Math.min(300-x,Math.max(x,o.x));o.y=Math.min(400-y,Math.max(y,o.y));if(o.x-x<41&&o.y+y>356){if(o.x-x-41>356-o.y-y&&41+2*x<300)o.x=41+x;else {if(y>177){o.s*=170/y;y=174}o.y=356-y}}}
+const maxSticker=900;
+function bound(o){
+ if(o.i!=null){
+  o.s=Math.min(maxSticker,Math.max(9,o.s));
+  let {W,H}=layout(ctx,o),r=Math.max(0,Math.min(W,H)*.5-15);
+  let dx=o.x-Math.min(292,Math.max(8,o.x)),dy=o.y-Math.min(392,Math.max(8,o.y)),d=Math.hypot(dx,dy);
+  if(d>r){o.x-=dx*(1-r/d);o.y-=dy*(1-r/d)}return
+ }
+let {W,H}=layout(ctx,o),a=Math.abs(Math.cos(o.a*Math.PI/180)),b=Math.abs(Math.sin(o.a*Math.PI/180)),x=(W*a+H*b)/2+4,y=(H*a+W*b)/2+4;if(x>150||y>200){o.s*=Math.min(146/x,196/y);x=Math.min(x,150);y=Math.min(y,200)}o.x=Math.min(300-x,Math.max(x,o.x));o.y=Math.min(400-y,Math.max(y,o.y));if(o.x-x<41&&o.y+y>356){if(o.x-x-41>356-o.y-y&&41+2*x<300)o.x=41+x;else {if(y>177){o.s*=170/y;y=174}o.y=356-y}}}
 function backing(c,o,W,H,q){
  c.save();c.beginPath();c.roundRect(-W/2,-H/2,W,H,Math.min(14,H*.26));
  let glass=o.pad==='glass',matte=o.pad==='matte';
@@ -180,7 +208,7 @@ for(let pass=0;pass<2;pass++)letters.forEach(({ch,x,col},i)=>{
  c.restore()})
 });c.restore()
 });
-c.restore();if(logo.naturalWidth){c.globalAlpha=.83;c.drawImage(logo,15,367,16,19.3);c.globalAlpha=1}
+c.restore();if(logo.naturalWidth){c.save();let pale=[3,4].includes(data.bg);if(!pale)c.globalAlpha=.83;c.drawImage(pale?whiteLogo:logo,15,367,16,19.3);c.restore()}
 c.restore();
 if(edit&&cur()&&!anim){let o=cur(),{W,H}=layout(c,o);c.save();c.translate(o.x,o.y);c.rotate(o.a*Math.PI/180);c.strokeStyle=v;c.lineWidth=1.2;c.setLineDash([4,3]);c.strokeRect(-W/2,-H/2,W,H);c.setLineDash([]);for(let n of [-1,1]){c.beginPath();c.arc(n*W/2,n*H/2,6,0,7);c.fillStyle=w;c.fill();c.stroke()}c.restore()}
 }
@@ -196,10 +224,10 @@ const writing=()=>tab==='Текст'||tab==='Буквы';
 const phrases='С Новым годом!|Спасибо за этот год!|Пусть всё получится!|Желаю вдохновения и лёгких понедельников!|Пусть в новом году будет больше поводов радоваться!|Спасибо, что всегда находишь время помочь.|Пусть срочными будут только сборы в отпуск!|Желаю проектов, которыми хочется хвастаться.|Спасибо, что умеешь рассмешить даже в дедлайн!|Пусть на любимые дела всегда хватает сил.|Желаю чаще слышать «Согласовано»!|Пусть в календаре останется место для чудес.|С тобой даже понедельник начинается хорошо!|Пусть кофе всегда будет горячим, а встречи короткими.|Спасибо за спокойствие в самый шумный день.|Пусть 2027-й приятно удивляет!|Желаю каникул без рабочих чатов.|Спасибо за идеи, которые нас выручали!|Пусть утро начинается с хороших новостей.|Желаю побольше времени с любимыми людьми.|Пусть в новом году мечты обретают даты!|Спасибо за каждое «давай помогу».|Желаю интересных задач и добрых людей рядом.|Счастья, снега и целый ящик мандаринов!|Пусть всё важное успеется без спешки.|Спасибо, что делаешь нашу команду сильнее.|Пусть новый год начнётся с путешествия!|Желаю почаще гордиться собой.|Пусть у каждой идеи найдутся союзники.|С тобой здорово придумывать и делать!|Пусть все маршруты ведут к мечте!|Желаю успевать на последний поезд и первый снег.|Спасибо за год на одной волне!|Пусть в новом году будет больше первых разов.|Желаю смелости начать то, о чём давно мечтаешь.|Пусть сюрпризы будут только приятными.|Пусть работа радует, а выходные длятся дольше!|Желаю тёплых встреч даже в самый сильный мороз.|Спасибо за твоё внимание к мелочам.|Пусть каждый месяц приносит маленькую победу!'.split('|');
 function suggest(){return phrases.slice(ideas,ideas+5).map(t=>'<button class="phrase soft wide">'+t+'</button>').join('')}
 function ui(){panel.style.paddingBottom="";
-$('nav').innerHTML=tabs.map(t=>B(t,t,t===tab?'on':'',true)).join('')+B('guide','Обучение','learn',true);
+$('nav').innerHTML=tabs.map(t=>B(t,t,t===tab?'on':'',true)).join('')+B('drafts','Черновики','shelf',true)+B('guide','Обучение','learn',true);
 let h='<h2>'+tab+'</h2>',o=cur(),editing=o?.t!=null;
 if(tab==='Стикеры'){
-h+='<div class=collections>'+groups.map((g,i)=>'<button data-group="'+i+'" class="'+(group===g?'on':'')+'"><img draggable=false src="'+assets[[159,162,87,19,3,55,70,117,50,78,142,216][i]][2]+'">'+(g==='Дед мороз'?'Дед Мороз':g)+'</button>').join('')+'</div><h3>'+group+'</h3><div class="grid '+(group==='Ностальгия'?'nost':group==='Пожелания'?'wishes':'')+'">'+assets.map(([g,n,url],i)=>label(g)===group?'<button draggable=true class=tile title="'+n+'" data-i="'+i+'"><img draggable=false src="'+url+'"></button>':'').join('')+'</div><p>Нажмите или перетащите стикер. Потяните за угол, чтобы изменить размер и поворот.</p>'
+h+='<div class=collections>'+groups.map((g,i)=>'<button data-group="'+i+'" class="'+(group===g?'on':'')+'"><img draggable=false src="'+assets[[159,162,87,19,3,55,70,117,50,78,142,216][i]][2]+'">'+(g==='Дед мороз'?'Дед Мороз':g)+'</button>').join('')+'</div><h3>'+group+'</h3><div class="grid '+(group==='Ностальгия'?'nost':group==='Пожелания'?'wishes':'')+'">'+assets.map(([g,n,url],i)=>label(g)===group?'<button draggable=true class=tile title="'+n+'" data-i="'+i+'"><img draggable=false src="'+url+'"></button>':'').join('')+'</div><p>Нажмите или перетащите стикер. Потяните за угол, чтобы изменить размер и поворот. Стикер можно вывести за край открытки.</p>'
 }else if(tab==='Фоны'||tab==='Шаблоны'){
 let bg=tab==='Фоны';h+='<div class="grid cards">'+(bg?backgrounds:templates).map(([n],i)=>'<div><button class="tile '+(bg&&doc.bg===i?'on':'')+'" data-choice="'+i+'">'+(!bg&&!i?svg('plus'):'<canvas width=216 height=288></canvas>')+'</button><small>'+n+'</small></div>').join('')+'</div>'
 }else if(writing()){
@@ -228,7 +256,7 @@ function select(i){sel=i;if(writing()&&cur()?.t!=null)tab=cur().f===3?'Букв�
 function insert(o){bound(o);change(()=>sel=doc.items.push(o)-1);if(writing())ui();if(reduce||o.i==null)return;let t=performance.now(),a=anim={o,p:.4};requestAnimationFrame(function tick(now){if(anim!==a)return;let x=Math.min(1,(now-t)/400)-1;a.p=1+2*x*x*x+1.4*x*x;if(x<0)requestAnimationFrame(tick);else anim=null;paint()})}
 function output(){let el=canvas(1800,2400);draw(el.getContext('2d'),doc);return el}
 const png=()=>new Promise(resolve=>output().toBlob(resolve));
-icon.guide='M21.5 12a9.5 9.5 0 11-19 0 9.5 9.5 0 0119 0ZM9.1 9a3 3 0 115 2.2Q12 12.5 12 14M12 17h.01';
+icon.drafts='M3 7V5Q3 3 5 3H10L13 6H19Q21 6 21 8V18Q21 21 18 21H6Q3 21 3 18ZM3 10H21';icon.guide='M21.5 12a9.5 9.5 0 11-19 0 9.5 9.5 0 0119 0ZM9.1 9a3 3 0 115 2.2Q12 12.5 12 14M12 17h.01';
 
 const guideSteps=[
 ['Шаблоны','С чего начать?','Выберите готовую открытку или «Свой дизайн». В шаблоне можно менять каждый элемент.'],
@@ -262,7 +290,36 @@ function guide(n){
  if(!modal.open)modal.showModal();positionTip();modal.querySelector('.main').focus({preventScroll:true});
  try{localStorage.setItem('ic-guide-2','1')}catch{}
 }
+
+const shelfKey='ic.saved.v1';
+function savedCards(){let a=JSON.parse(localStorage.getItem(shelfKey)||'[]');if(!Array.isArray(a))throw Error();return a}
+function snapshotCard(name){
+ const list=savedCards(),entry={name:name.trim()||'Открытка '+(list.length+1),at:Date.now(),data:clone(doc)};
+ localStorage.setItem(shelfKey,JSON.stringify([entry,...list]));return entry.name
+}
+function album(msg=''){
+ modal.innerHTML='<div id="album"><div class=row><h2>Черновики</h2>'+B('close','Закрыть')+'</div><p>Открытки хранятся в этом браузере. Можно открыть копию и менять её, сохранив оригинал.</p><form class=row><input maxlength="55" placeholder="Название открытки" aria-label="Название открытки"><button class="main" type="submit">Сохранить</button></form><output role="status"></output><div id="savedList"></div></div>';
+ if(!modal.open)modal.showModal();
+ const note=$('#album output'),form=$('#album form');note.textContent=msg;
+ let cards;try{cards=savedCards()}catch{note.textContent='Браузер не разрешил доступ к черновикам.';form.hidden=true;return}
+ form.onsubmit=e=>{e.preventDefault();try{snapshotCard(form.querySelector('input').value);album('Открытка сохранена')}catch{note.textContent='Не удалось сохранить. Проверьте свободное место в браузере.'}};
+ if(!cards.length)$('#savedList').textContent='Здесь появятся сохранённые открытки.';
+ for(const entry of cards){
+ let row=document.createElement('div');row.className='saved';
+ row.innerHTML='<button class="thumb" aria-label="Открыть копию"></button><div class="info"><b></b><small></small><div class="actions"><button class="soft">Открыть</button><button>Удалить</button></div></div>';
+ row.querySelector('b').textContent=entry.name;
+ row.querySelector('small').textContent=new Date(entry.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+ let pic=canvas(180,240);draw(pic.getContext('2d'),entry.data);row.querySelector('.thumb').append(pic);
+ let [thumb,open,del]=row.querySelectorAll('button');
+ thumb.onclick=open.onclick=()=>{modal.close();anim=null;change(()=>{doc=clone(entry.data);sel=-1});ui();toast('Открыта копия. Вернуться можно кнопкой «Отменить»')};
+ del.onclick=()=>{open.textContent='Отмена';open.onclick=()=>album();del.textContent='Точно удалить?';del.style.color='#bd254e';del.onclick=()=>{
+ try{let next=savedCards().filter(a=>a.at!==entry.at);localStorage.setItem(shelfKey,JSON.stringify(next));album('Черновик удалён')}catch{note.textContent='Удалить не удалось'}
+ }};
+ $('#savedList').append(row)
+ }
+}
 async function act(k){
+if(k==='drafts')return album();
 if(k==='guide')return guide(0);if(k==='prev')return guide(step-1);if(k==='next')return guide(step+1);
 
 let o=cur(),i=sel;
@@ -290,9 +347,9 @@ if(k==='ok')return select(-1);
 if(k==='edit'){act(o.f===3?'Буквы':'Текст');$('textarea').focus();return}
 if(!o){zoom=k==='scale'?1:Math.max(.6,Math.min(1.1,zoom+(k==='plus'?.1:-.1)));fit();tools();return}
 if(k==='copy')return insert({...o,x:o.x+14,y:o.y+14});
-change(()=>{if(k==='del'){doc.items.splice(i,1);sel=-1;return}
+change(()=>{if(k==='del'){doc.items.splice(i,1);sel=-1;anim=null;return}
 if(k==='up'||k==='back'){let j=i+(k==='up'?1:-1);if(doc.items[j]){doc.items.splice(i,1);doc.items.splice(j,0,o);sel=j}return}
-if(k==='rotate')o.a+=15;else o.s=Math.min(o.i!=null?295:70,Math.max(o.i!=null?22:8,o.s*(k==='plus'?1.12:.89)));bound(o)});if(writing())ui()
+if(k==='rotate')o.a+=15;else o.s=Math.min(o.i!=null?maxSticker:70,Math.max(o.i!=null?9:8,o.s*(k==='plus'?1.12:.89)));bound(o)});if(writing())ui()
 }
 document.onclick=e=>{
 let b=e.target.closest('button');if(!b)return;let {k,group:g,i,choice,col}=b.dataset;
@@ -308,12 +365,34 @@ panel.ondragstart=e=>{let b=e.target.closest('[data-i]');if(b)e.dataTransfer.set
 cv.ondragover=e=>e.preventDefault();cv.ondrop=e=>{e.preventDefault();let m=e.dataTransfer.getData('text/plain').match(/^ic-(\d+)$/);if(m&&assets[m[1]])insert(S(+m[1],...pos(e),125,-4))};
 function hit(x,y){let ids=doc.items.map((o,i)=>i).reverse();for(let i of [sel,...ids]){let o=doc.items[i];if(!o)continue;let {W,H}=layout(ctx,o),a=-o.a*Math.PI/180,u=(x-o.x)*Math.cos(a)-(y-o.y)*Math.sin(a),z=(x-o.x)*Math.sin(a)+(y-o.y)*Math.cos(a);if(i===sel&&[-1,1].some(n=>Math.hypot(u-n*W/2,z-n*H/2)<13))return [i,true];if(i===sel&&ids[0]!==sel&&ids.includes(i)){if(ids.indexOf(i)>0&&ids.slice(0,ids.indexOf(i)).some(j=>{let t=doc.items[j],b=layout(ctx,t);return Math.abs(t.x-x)<b.W/2&&Math.abs(t.y-y)<b.H/2}))continue}
 if(Math.abs(u)<=W/2&&Math.abs(z)<=H/2)return [i,false]}return [-1,false]}
-cv.onpointerdown=e=>{if(drag)return;let [x,y]=pos(e),[i,handle]=hit(x,y);select(i);if(i<0)return;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,handle,o:clone(cur())}};
+cv.onpointerdown=e=>{if(drag)return;document.activeElement?.blur?.();let [x,y]=pos(e),[i,handle]=hit(x,y);select(i);if(i<0)return;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,handle,o:clone(cur())}};
 cv.onpointermove=e=>{let [x,y]=pos(e);if(!drag){cv.style.cursor=hit(x,y)[0]<0?'default':'grab';return}if(e.pointerId!==drag.id||!cur())return;let b=drag.o,o=cur();if(!drag.moved){if(Math.hypot(x-drag.x,y-drag.y)<1)return;remember();drag.moved=true}
-if(drag.handle){o.a=b.a+(Math.atan2(y-b.y,x-b.x)-Math.atan2(drag.y-b.y,drag.x-b.x))*180/Math.PI;o.s=Math.max(9,Math.min(o.i==null?70:290,b.s*Math.hypot(y-b.y,x-b.x)/Math.hypot(drag.y-b.y,drag.x-b.x)))}else{o.x=b.x+x-drag.x;o.y=b.y+y-drag.y}bound(o);paint()};
+if(drag.handle){o.a=b.a+(Math.atan2(y-b.y,x-b.x)-Math.atan2(drag.y-b.y,drag.x-b.x))*180/Math.PI;o.s=Math.max(9,Math.min(o.i==null?70:maxSticker,b.s*Math.hypot(y-b.y,x-b.x)/Math.hypot(drag.y-b.y,drag.x-b.x)))}else{o.x=b.x+x-drag.x;o.y=b.y+y-drag.y}bound(o);paint()};
 cv.onpointerup=cv.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;commit();if(writing())ui()}};
 cv.ondblclick=()=>{if(cur()?.t!=null)act('edit')};
-document.onkeydown=e=>{if(modal.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||drag)return;if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)){e.preventDefault();act(e.shiftKey?'redo':'undo')}if(e.key==='Escape')select(-1);if(!cur())return;if(['Backspace','Delete'].includes(e.key))act('del');if(e.key.startsWith('Arrow')){e.preventDefault();change(()=>{let o=cur();o.x+=(e.key==='ArrowRight')-(e.key==='ArrowLeft');o.y+=(e.key==='ArrowDown')-(e.key==='ArrowUp');bound(o)})}};
+
+let copiedItem=null;
+document.onkeydown=e=>{
+ if(modal.open||drag||e.isComposing||e.altKey||e.target.isContentEditable)return;
+ const mod=e.ctrlKey||e.metaKey,k=e.code||('Key'+e.key.toUpperCase()),o=cur();
+ if(mod&&k==='KeyS'){e.preventDefault();if(!e.repeat)album();return}
+ if(e.target.matches?.('textarea,input,select'))return;
+ const run=fn=>{e.preventDefault();if(!e.repeat)fn()};
+ if(mod){
+  if(k==='KeyZ'||k==='KeyY')return run(()=>act(k==='KeyY'||e.shiftKey?'redo':'undo'));
+  if(k==='KeyV'&&copiedItem)return run(()=>{let a=clone(copiedItem);a.x+=14;a.y+=14;insert(a);copiedItem=clone(a)});
+  if(!o)return;
+  if(k==='KeyD')return run(()=>act('copy'));
+  if(k==='KeyC'||k==='KeyX')return run(()=>{copiedItem=clone(o);if(k==='KeyX')act('del')});
+  if(k==='BracketLeft'||k==='BracketRight')return run(()=>act(k==='BracketLeft'?'back':'up'));
+  return
+ }
+ if(e.key==='Escape')return select(-1);
+ if(!o)return;
+ if(['Backspace','Delete'].includes(e.key))return run(()=>act('del'));
+ if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(k)){e.preventDefault();return act(['Equal','NumpadAdd'].includes(k)?'plus':'minus')}
+ if(e.key.startsWith('Arrow')){e.preventDefault();let d=e.shiftKey?10:1;change(()=>{o.x+=d*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));o.y+=d*((e.key==='ArrowDown')-(e.key==='ArrowUp'));bound(o)})}
+};
 let scene=$('#scene'),snow=$('#snow'),stage=$('#stage');
 function fit(){let z=Math.min(510,scene.clientWidth*.9,scene.clientHeight*.68)*zoom;cv.style.width=z+'px';cv.style.height=z*4/3+'px';cv.style.borderRadius=z*.05+'px';snow.width=stage.clientWidth;snow.height=stage.clientHeight}
 new ResizeObserver(fit).observe(scene);
