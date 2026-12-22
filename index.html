@@ -40,6 +40,12 @@ dialog:has(#album){width:520px;padding:20px}
 #album small{display:block;text-align:left;margin:6px 0 10px}
 #album .actions{display:flex;gap:6px}#album .actions button{min-height:36px;font-size:14px}
 #album output{display:block;color:#7337e6;margin:12px 0;font-size:14px}
+
+@media(max-width:1050px){header [data-k=store] span{display:none}header [data-k=store]{padding:0;width:38px}}
+@media(max-width:480px){header{padding-inline:6px;gap:2px}header button,header [data-k=store],header .main{width:32px;min-height:36px}header .logo{line-height:1.04;font-size:15px;max-width:175px}header .logo svg{flex:none}}
+@media(max-width:360px){header .logo{font-size:13px}header .logo svg{width:24px}header button,header [data-k=store],header .main{width:29px}}
+#album .actions{flex-wrap:wrap}#album .actions button{padding-inline:9px}#album .info input{padding:7px}
+#toast{max-width:94vw;width:max-content;text-align:center;z-index:10}
 </style><body><header><div class=logo><svg viewBox="0 0 44 44" stroke="none" style="stroke:none"><rect width="44" height="44" rx="14" fill="#7337e6"/><path fill="#d2ffef" d="M22 4l-7 10h3l-7 8h22l-7-8h3z"/><path d="M8 16l14 10 14-10v18H8Z" fill="white"/><path stroke="#9865ed" d="M8 34l11-10m6 0 11 10"/><path fill="#ffda74" d="M22 3l1.5 3 3.5.5-2.5 2.4.5 3.5-3-1.6-3 1.6.5-3.5L17 6.5l3.5-.5Z"/></svg>Новогодняя почта ИЦ</div></header>
 <main><nav></nav><aside></aside><section id=stage><canvas id=snow></canvas><div id=scene><canvas id=card width=1200 height=1600></canvas></div><div id=status></div><div id=tools></div></section></main><dialog></dialog><div id=toast></div>
 <script>
@@ -48,7 +54,8 @@ for(const i of [128,131,147,148])delete assets[i];
 const colors=['#ffffff','#7337e6','#ad72f0','#e74668','#268678','#ffbd55','#4165a1','#111416'],mixed=['#7844e8','#ee5479','#19a699','#ff973e','#4484dc'];
 const icon={Шаблоны:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Фоны:'M3 3h18v18H3zM3 17l5-5 4 4 4-5 5 6M10 8a2 2 0 11-4 0 2 2 0 014 0Z',Стикеры:'M21 12a9 9 0 10-9 9h1l8-8zM13 21v-4a4 4 0 014-4h4M8 9h.1M15 9h.1M8 13q1 2 3 2',Текст:'M4 7V4h16v3M12 4v16M8 20h8',Буквы:'M3 19L9 4l6 15M5 14h8M18 3v7M14.5 6.5h7M17 16q5-4 5 0v3q-6 2-5-3Z',undo:'M9 5L4 10l5 5M4 10h10a6 6 0 010 12',redo:'M15 5l5 5-5 5m5-5H10a6 6 0 000 12',preview:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM15 12a3 3 0 11-6 0 3 3 0 016 0Z',png:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',reset:'M4 10a8 8 0 118 10 8 8 0 01-7-4M4 4v6h6',del:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',copy:'M8 8h13v13H8zM15 8V3H3v12h5',up:'M3 12l9-5 9 5-9 5zM3 16l9 5 9-5M12 7V1M9 4l3-3 3 3',back:'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M12 17v6m-3-3 3 3 3-3',rotate:'M20 5v6h-6M20 11a8 8 0 10-1 6',close:'M5 5l14 14M19 5L5 19',ok:'M5 12l4 4L19 6',edit:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',color:'M12 3a9 9 0 100 18c5 0-3-7 4-7 8 0 6-11-4-11M7 11h.3M10 7h.3M15 7h.3M18 10h.3'};
 const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+icon[k]+'"/></svg>',B=(k,n,cl='',show=false)=>'<button data-k="'+k+'" title="'+n+'" aria-label="'+n+'" class="'+cl+'">'+(icon[k]?svg(k):'')+(show?'<span>'+n+'</span>':'')+'</button>',tabs=Object.keys(icon).slice(0,5);
-$('header').insertAdjacentHTML('beforeend',B('undo','Отменить')+B('redo','Повторить')+B('preview','Предпросмотр','soft',true)+B('png','Скачать PNG','main',true));$('#stage').insertAdjacentHTML('beforeend',B('reset','Начать заново').replace('button ','button id=reset '));
+icon.store='M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h8V3M7 21v-8h10v8';
+$('header').insertAdjacentHTML('beforeend',B('store','Сохранить в черновики','soft',true)+B('undo','Отменить')+B('redo','Повторить')+B('preview','Предпросмотр','soft',true)+B('png','Скачать PNG','main',true));$('#stage').insertAdjacentHTML('beforeend',B('reset','Начать заново').replace('button ','button id=reset '));
 function addSVG(g,n,p){assets.push([g,n,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 100 100">'+p+'</svg>')])}
 const path=(d,f,s='none',w=0)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>',dot=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>',v='#8952e0',r='#f24f69',y='#ffca55',w='#fff',m='#36ab90',d='#442e55',fest=(n,p)=>addSVG('Праздник',n,p),detail=(n,p)=>addSVG('Детали',n,p);
 const eyes=dot(37,51,3,d)+dot(63,51,3,d)+dot(27,59,5,'#ffb7bb')+dot(73,59,5,'#ffb7bb')+path('M45 60Q50 56 55 60L50 65Z',d)+path('M44 67Q50 71 56 67','none',d,2);
@@ -149,11 +156,19 @@ let doc=clone(templates[1][1]),sel=-1,tab='Шаблоны',group='Праздни
 const key='postIC.v2',cur=()=>doc.items[sel],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 try{let a=JSON.parse(localStorage.getItem(key));if(a?.items){a.items=a.items.filter(o=>![128,131,147,148].includes(o.i));if(!backgrounds[a.bg])a.bg=2;doc=a}}catch{}
 function toast(t){$('#toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('#toast').textContent='',2500)}
-function save(manual=false){try{localStorage.setItem(key,JSON.stringify(doc));$('#status').textContent='✓  Сохранено в этом браузере';if(manual)toast('Черновик сохранён в этом браузере')}catch{$('#status').textContent='Хранение отключено';if(manual)toast('Браузер запретил сохранение')}}
+function save(manual=false){try{localStorage.setItem(key,JSON.stringify(doc));$('#status').textContent='';if(manual)toast('Черновик сохранён в этом браузере')}catch{$('#status').textContent='Хранение отключено';if(manual)toast('Браузер запретил сохранение')}}
 function remember(){past.push(clone(doc));if(past.length>70)past.shift();future=[]}
 function commit(){paint();tools();save()}
 function change(f){remember();f();commit()}
+const maxText=360;
 function layout(c,o){
+ if(o.i!=null||!o.baseSize||o.baseSize===o.s)return baseLayout(c,o);
+ const b=baseLayout(c,{...o,s:o.baseSize}),scale=o.s/o.baseSize;
+ const s=b.s*scale;
+ c.font=(o.f===1?'italic ':'')+'bold '+s+'px '+['"Moscow Sans"','Georgia,serif','"Courier New",monospace','"Moscow Sans"'][o.f];
+ return {...b,W:b.W*scale,H:b.H*scale,s,space:b.space*scale}
+}
+function baseLayout(c,o){
 if(o.i!=null){let im=images[o.i],a=im?.naturalWidth/im?.naturalHeight||1;return {W:o.s*Math.min(a,1),H:o.s/Math.max(a,1)}}
 let s=o.s,lines,width,space;
 do{space=o.f===3?s*.19:0;c.font=(o.f===1?'italic ':'')+'bold '+s+'px '+['"Moscow Sans"','Georgia,serif','"Courier New",monospace','"Moscow Sans"'][o.f];lines=[];
@@ -172,7 +187,14 @@ function bound(o){
   let dx=o.x-Math.min(292,Math.max(8,o.x)),dy=o.y-Math.min(392,Math.max(8,o.y)),d=Math.hypot(dx,dy);
   if(d>r){o.x-=dx*(1-r/d);o.y-=dy*(1-r/d)}return
  }
-let {W,H}=layout(ctx,o),a=Math.abs(Math.cos(o.a*Math.PI/180)),b=Math.abs(Math.sin(o.a*Math.PI/180)),x=(W*a+H*b)/2+4,y=(H*a+W*b)/2+4;if(x>150||y>200){o.s*=Math.min(146/x,196/y);x=Math.min(x,150);y=Math.min(y,200)}o.x=Math.min(300-x,Math.max(x,o.x));o.y=Math.min(400-y,Math.max(y,o.y));if(o.x-x<41&&o.y+y>356){if(o.x-x-41>356-o.y-y&&41+2*x<300)o.x=41+x;else {if(y>177){o.s*=170/y;y=174}o.y=356-y}}}
+o.s=Math.max(8,Math.min(maxText,o.s));
+ const {W,H}=layout(ctx,o),a=o.a*Math.PI/180,u=Math.cos(a),v=Math.sin(a);
+ const clamp=(n,m)=>Math.max(-m,Math.min(n,m));
+ let x=clamp(o.x-150,135),y=clamp(o.y-200,185);
+ const dx=o.x-150-x,dy=o.y-200-y;
+ const along=clamp(dx*u+dy*v,Math.max(0,W/2-14)),across=clamp(dy*u-dx*v,Math.max(0,H/2-12));
+ o.x=150+x+along*u-across*v;o.y=200+y+along*v+across*u
+}
 function backing(c,o,W,H,q){
  c.save();c.beginPath();c.roundRect(-W/2,-H/2,W,H,Math.min(14,H*.26));
  let glass=o.pad==='glass',matte=o.pad==='matte';
@@ -232,14 +254,14 @@ h+='<div class=collections>'+groups.map((g,i)=>'<button data-group="'+i+'" class
 let bg=tab==='Фоны';h+='<div class="grid cards">'+(bg?backgrounds:templates).map(([n],i)=>'<div><button class="tile '+(bg&&doc.bg===i?'on':'')+'" data-choice="'+i+'">'+(!bg&&!i?svg('plus'):'<canvas width=216 height=288></canvas>')+'</button><small>'+n+'</small></div>').join('')+'</div>'
 }else if(writing()){
 let f=editing?o.f:(tab==='Буквы'?3:0),col=editing?o.color:v;
-h+='<textarea rows=3 maxlength="'+(f===3?80:400)+'" placeholder="'+(f===3?'Напишите слово или имя, например Саша':'Напишите поздравление…')+'"></textarea>'+B(editing?'new':'add',editing?(f===3?'Добавить ещё надпись':'Добавить ещё текст'):f===3?'Добавить буквы':'Добавить текст',editing?'soft':'main',true)+(f===3?'<label><input id=multi type=checkbox '+(!editing||o.multi?'checked':'')+'> Разноцветные буквы</label>':'<select>'+['Moscow Sans','Праздничный','Печатная машинка'].map((n,i)=>'<option '+(i===f?'selected':'')+'>'+n+'</option>').join('')+'</select>')+'<div class=row><h3>Размер</h3><output>'+Math.round(editing?o.s:(f===3?41:30))+'</output></div><input type=range min=8 max=70 value="'+(editing?o.s:(f===3?41:30))+'"><div class=palette>'+colors.map(a=>'<button data-col="'+a+'" style="background:'+a+'" class="'+(a===col?'on':'')+'" aria-label="'+a+'"></button>').join('')+'<label title="Выбрать другой цвет">'+svg('color')+'<input type=color aria-label="Другой цвет" value="'+col+'"></label></div>'+(f===3?'':padPanel(editing?o:{}))+(f===3?'':'<div class=row><h3>Идеи поздравлений</h3>'+B('ideas','Ещё 5','soft',true)+'</div><div id=ideas>'+suggest()+'</div>')
+h+='<textarea rows=3 maxlength="'+(f===3?80:400)+'" placeholder="'+(f===3?'Напишите слово или имя, например Саша':'Напишите поздравление…')+'"></textarea>'+B(editing?'new':'add',editing?(f===3?'Добавить ещё надпись':'Добавить ещё текст'):f===3?'Добавить буквы':'Добавить текст',editing?'soft':'main',true)+(f===3?'<label><input id=multi type=checkbox '+(!editing||o.multi?'checked':'')+'> Разноцветные буквы</label>':'<select>'+['Moscow Sans','Праздничный','Печатная машинка'].map((n,i)=>'<option '+(i===f?'selected':'')+'>'+n+'</option>').join('')+'</select>')+'<div class=row><h3>Размер</h3><output>'+Math.round(editing?o.s:(f===3?41:30))+'</output></div><input type=range min=8 max=360 value="'+(editing?o.s:(f===3?41:30))+'"><div class=palette>'+colors.map(a=>'<button data-col="'+a+'" style="background:'+a+'" class="'+(a===col?'on':'')+'" aria-label="'+a+'"></button>').join('')+'<label title="Выбрать другой цвет">'+svg('color')+'<input type=color aria-label="Другой цвет" value="'+col+'"></label></div>'+(f===3?'':padPanel(editing?o:{}))+(f===3?'':'<div class=row><h3>Идеи поздравлений</h3>'+B('ideas','Ещё 5','soft',true)+'</div><div id=ideas>'+suggest()+'</div>')
 }
 panel.innerHTML=h;panel.scrollTop=0;
 if(writing()&&editing)$('textarea').value=o.t;
 panel.querySelectorAll('canvas').forEach(el=>{let i=+el.parentNode.dataset.choice;draw(el.getContext('2d'),tab==='Фоны'?{bg:i,items:[]}:templates[i][1])})
 }
 
-function readText(){return {pad:$('#pad')?.value||'off',tint:$('#tint')?.value||'#7337e6',t:$('textarea').value,s:+$('input[type=range]').value,f:$('select')?.selectedIndex??3,color:$('input[type=color]').value,multi:!!$('#multi')?.checked}}
+function readText(){return {baseSize:cur()?.t!=null?(cur().baseSize||cur().s):($('#multi')?41:30),pad:$('#pad')?.value||'off',tint:$('#tint')?.value||'#7337e6',t:$('textarea').value,s:+$('input[type=range]').value,f:$('select')?.selectedIndex??3,color:$('input[type=color]').value,multi:!!$('#multi')?.checked}}
 let lastEdit=0;
 function updateText(){if(cur()?.t==null)return;let now=Date.now();if(now-lastEdit>550)remember();lastEdit=now;Object.assign(cur(),readText());bound(cur());commit()}
 function padPanel(o){return '<label class="padLabel" for="pad">Подложка</label><select id="pad">'+Object.entries({off:'Без подложки',light:'Светлая',dark:'Тёмная',glass:'Стеклянная',matte:'Матовая',color:'Цветная'}).map(([v,n])=>'<option value="'+v+'" '+(o.pad===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label id="tintBox" '+(o.pad==='color'?'':'hidden')+'>Цвет подложки <span class="pick"><i style="background:'+(o.tint||'#7337e6')+'"></i>'+svg('color')+'Выбрать</span><input aria-label="Цвет подложки" type="color" id="tint"  value="'+(o.tint||'#7337e6')+'"></label>'}
@@ -297,36 +319,48 @@ function snapshotCard(name){
  const list=savedCards(),entry={name:name.trim()||'Открытка '+(list.length+1),at:Date.now(),data:clone(doc)};
  localStorage.setItem(shelfKey,JSON.stringify([entry,...list]));return entry.name
 }
+function storeCard(){
+ try{
+  const title=doc.items.find(t=>t.t?.trim())?.t.trim().replace(/\s+/g,' ').slice(0,55)||'';
+  snapshotCard(title);toast('Открытка добавлена в черновики')
+ }catch{toast('Не удалось сохранить. Проверьте свободное место в браузере.')}
+}
 function album(msg=''){
- modal.innerHTML='<div id="album"><div class=row><h2>Черновики</h2>'+B('close','Закрыть')+'</div><p>Открытки хранятся в этом браузере. Можно открыть копию и менять её, сохранив оригинал.</p><form class=row><input maxlength="55" placeholder="Название открытки" aria-label="Название открытки"><button class="main" type="submit">Сохранить</button></form><output role="status"></output><div id="savedList"></div></div>';
+ modal.innerHTML='<div id="album"><div class=row><h2>Черновики</h2>'+B('close','Закрыть')+'</div><p>Открытки хранятся в этом браузере. Можно открыть копию и менять её, сохранив оригинал.</p><output role="status"></output><div id="savedList"></div></div>';
  if(!modal.open)modal.showModal();
- const note=$('#album output'),form=$('#album form');note.textContent=msg;
- let cards;try{cards=savedCards()}catch{note.textContent='Браузер не разрешил доступ к черновикам.';form.hidden=true;return}
- form.onsubmit=e=>{e.preventDefault();try{snapshotCard(form.querySelector('input').value);album('Открытка сохранена')}catch{note.textContent='Не удалось сохранить. Проверьте свободное место в браузере.'}};
- if(!cards.length)$('#savedList').textContent='Здесь появятся сохранённые открытки.';
+ const note=$('#album output');note.textContent=msg;
+ let cards;try{cards=savedCards()}catch{note.textContent='Браузер не разрешил доступ к черновикам.';return}
+ if(!cards.length)$('#savedList').textContent='Пока нет черновиков. Нажмите «Сохранить в черновики» вверху редактора.';
  for(const entry of cards){
  let row=document.createElement('div');row.className='saved';
- row.innerHTML='<button class="thumb" aria-label="Открыть копию"></button><div class="info"><b></b><small></small><div class="actions"><button class="soft">Открыть</button><button>Удалить</button></div></div>';
+ row.innerHTML='<button class="thumb" aria-label="Открыть копию"></button><div class="info"><b></b><small></small><div class="actions"><button class="soft">Открыть</button><button>Переименовать</button><button>Удалить</button></div></div>';
  row.querySelector('b').textContent=entry.name;
  row.querySelector('small').textContent=new Date(entry.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
  let pic=canvas(180,240);draw(pic.getContext('2d'),entry.data);row.querySelector('.thumb').append(pic);
- let [thumb,open,del]=row.querySelectorAll('button');
+ let [thumb,open,rename,del]=row.querySelectorAll('button');
+ rename.onclick=()=>{
+  const field=document.createElement('input');field.maxLength=55;field.value=entry.name;field.setAttribute('aria-label','Название открытки');
+  row.querySelector('b').replaceWith(field);field.focus();field.select();
+  del.hidden=true;del.style.display='none';open.textContent='Отмена';open.onclick=()=>album();rename.textContent='Готово';
+  rename.onclick=()=>{try{let list=savedCards(),target=list.find(a=>a.at===entry.at);if(!target)return album();target.name=field.value.trim()||entry.name;localStorage.setItem(shelfKey,JSON.stringify(list));album()}catch{note.textContent='Не удалось изменить название'}};
+  field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename.click()}};
+ };
  thumb.onclick=open.onclick=()=>{modal.close();anim=null;change(()=>{doc=clone(entry.data);sel=-1});ui();toast('Открыта копия. Вернуться можно кнопкой «Отменить»')};
- del.onclick=()=>{open.textContent='Отмена';open.onclick=()=>album();del.textContent='Точно удалить?';del.style.color='#bd254e';del.onclick=()=>{
+ del.onclick=()=>{rename.style.display='none';open.textContent='Отмена';open.onclick=()=>album();del.textContent='Точно удалить?';del.style.color='#bd254e';del.onclick=()=>{
  try{let next=savedCards().filter(a=>a.at!==entry.at);localStorage.setItem(shelfKey,JSON.stringify(next));album('Черновик удалён')}catch{note.textContent='Удалить не удалось'}
  }};
  $('#savedList').append(row)
  }
 }
 async function act(k){
-if(k==='drafts')return album();
+if(k==='drafts')return album();if(k==='store')return storeCard();
 if(k==='guide')return guide(0);if(k==='prev')return guide(step-1);if(k==='next')return guide(step+1);
 
 let o=cur(),i=sel;
 if(tabs.includes(k)){tab=k;if(writing()&&o?.t!=null&&((o.f===3)!==(k==='Буквы'))){sel=-1;paint();tools()}ui();return}
 if(k==='undo'||k==='redo'){let [a,b]=k==='undo'?[past,future]:[future,past];if(!a.length)return;b.push(clone(doc));doc=a.pop();sel=-1;ui();commit();return}
 if(k==='close')return modal.close();
-if(k==='save')return save(true);
+if(k==='save')return storeCard();
 if(k==='preview'||k==='reset'){let pre=k==='preview';modal.innerHTML='<div class=row><b>'+(pre?'Ваша открытка':'Начать заново?')+'</b>'+B('close','Закрыть')+'</div><div id=holder></div><div class=row>'+(pre?B('clipboard','Копировать','soft',true)+B('png','Скачать PNG','main',true):B('close','Отмена','soft',true)+B('clear','Очистить','main',true))+'</div>';if(pre)$('#holder').append(output());else $('#holder').innerHTML='<p>Текст и стикеры будут убраны. Это действие можно отменить.</p>';modal.showModal();return}
 if(k==='clear'){modal.close();change(()=>{doc=clone(templates[0][1]);sel=-1});act('Фоны');return}
 if(k==='png'){let a=document.createElement('a');a.href=URL.createObjectURL(await png());a.download='Открытка ИЦ.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return}
@@ -349,7 +383,7 @@ if(!o){zoom=k==='scale'?1:Math.max(.6,Math.min(1.1,zoom+(k==='plus'?.1:-.1)));fi
 if(k==='copy')return insert({...o,x:o.x+14,y:o.y+14});
 change(()=>{if(k==='del'){doc.items.splice(i,1);sel=-1;anim=null;return}
 if(k==='up'||k==='back'){let j=i+(k==='up'?1:-1);if(doc.items[j]){doc.items.splice(i,1);doc.items.splice(j,0,o);sel=j}return}
-if(k==='rotate')o.a+=15;else o.s=Math.min(o.i!=null?maxSticker:70,Math.max(o.i!=null?9:8,o.s*(k==='plus'?1.12:.89)));bound(o)});if(writing())ui()
+if(o.i==null)o.baseSize??=o.s;if(k==='rotate')o.a+=15;else o.s=Math.min(o.i!=null?maxSticker:maxText,Math.max(o.i!=null?9:8,o.s*(k==='plus'?1.12:.89)));bound(o)});if(writing())ui()
 }
 document.onclick=e=>{
 let b=e.target.closest('button');if(!b)return;let {k,group:g,i,choice,col}=b.dataset;
@@ -367,7 +401,7 @@ function hit(x,y){let ids=doc.items.map((o,i)=>i).reverse();for(let i of [sel,..
 if(Math.abs(u)<=W/2&&Math.abs(z)<=H/2)return [i,false]}return [-1,false]}
 cv.onpointerdown=e=>{if(drag)return;document.activeElement?.blur?.();let [x,y]=pos(e),[i,handle]=hit(x,y);select(i);if(i<0)return;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,handle,o:clone(cur())}};
 cv.onpointermove=e=>{let [x,y]=pos(e);if(!drag){cv.style.cursor=hit(x,y)[0]<0?'default':'grab';return}if(e.pointerId!==drag.id||!cur())return;let b=drag.o,o=cur();if(!drag.moved){if(Math.hypot(x-drag.x,y-drag.y)<1)return;remember();drag.moved=true}
-if(drag.handle){o.a=b.a+(Math.atan2(y-b.y,x-b.x)-Math.atan2(drag.y-b.y,drag.x-b.x))*180/Math.PI;o.s=Math.max(9,Math.min(o.i==null?70:maxSticker,b.s*Math.hypot(y-b.y,x-b.x)/Math.hypot(drag.y-b.y,drag.x-b.x)))}else{o.x=b.x+x-drag.x;o.y=b.y+y-drag.y}bound(o);paint()};
+if(drag.handle){if(o.i==null)o.baseSize??=b.s;o.a=b.a+(Math.atan2(y-b.y,x-b.x)-Math.atan2(drag.y-b.y,drag.x-b.x))*180/Math.PI;o.s=Math.max(9,Math.min(o.i==null?maxText:maxSticker,b.s*Math.hypot(y-b.y,x-b.x)/Math.hypot(drag.y-b.y,drag.x-b.x)))}else{o.x=b.x+x-drag.x;o.y=b.y+y-drag.y}bound(o);paint()};
 cv.onpointerup=cv.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;commit();if(writing())ui()}};
 cv.ondblclick=()=>{if(cur()?.t!=null)act('edit')};
 
@@ -375,7 +409,7 @@ let copiedItem=null;
 document.onkeydown=e=>{
  if(modal.open||drag||e.isComposing||e.altKey||e.target.isContentEditable)return;
  const mod=e.ctrlKey||e.metaKey,k=e.code||('Key'+e.key.toUpperCase()),o=cur();
- if(mod&&k==='KeyS'){e.preventDefault();if(!e.repeat)album();return}
+ if(mod&&k==='KeyS'){e.preventDefault();if(!e.repeat)storeCard();return}
  if(e.target.matches?.('textarea,input,select'))return;
  const run=fn=>{e.preventDefault();if(!e.repeat)fn()};
  if(mod){
