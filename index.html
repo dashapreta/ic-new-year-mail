@@ -10,6 +10,23 @@
 .collections{overflow-anchor:none}.collections img{filter:drop-shadow(0 2px 2px #42346124)}aside{overflow-anchor:none;scrollbar-gutter:stable}.grid .tile img{padding:4px}.cards .tile canvas{padding:0}.grid.wishes{grid-template-columns:repeat(2,1fr)}.wishes .tile{aspect-ratio:1.75}
 @media(max-width:740px){.grid.wishes{grid-template-columns:repeat(3,1fr)}.collections{mask-image:none}.collections button{max-width:150px}#tools [data-k=preview]{padding-inline:12px}nav button{flex:1}nav{gap:0}}
  .grid.nost{grid-template-columns:repeat(2,1fr)}@media(max-width:740px){.grid.nost{grid-template-columns:repeat(3,1fr)}} nav .learn{margin-top:auto;color:#7337e6}.padLabel{display:block;font-weight:bold;margin-top:20px}#tintBox:not([hidden]){display:flex;align-items:center;justify-content:space-between}#tint{width:50px;height:36px}.teach{padding:12px;color:#7337e6;border-radius:16px;background:#eee7ff}.teach svg{width:28px;height:28px}.instruction{font-size:16px;color:#534e69;min-height:110px;margin:12px 0 22px;line-height:1.55}dialog{max-height:92dvh}nav{overflow:auto}nav button{flex-shrink:0}@media(max-width:740px){nav button{font-size:clamp(9px,2.7vw,11px);flex:1}nav .learn{margin:0}nav{padding-inline:1px}}@media(min-width:741px) and (max-height:610px){nav button{height:61px}}
+
+#tintBox{position:relative;margin:10px 0;cursor:pointer;font-size:14px}
+#tintBox .pick{display:flex;align-items:center;gap:7px;background:#f3efff;border-radius:12px;padding:11px;color:#6931cc;font-weight:bold}
+.pick i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #32215526}
+#tintBox #tint{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#tintBox:focus-within .pick{outline:2px solid var(--v)}
+dialog.tour{position:fixed;inset:0;width:100%;height:100%;padding:0;max-width:none;max-height:none;background:none;border-radius:0;margin:0;overflow:hidden}
+dialog.tour::backdrop{background:transparent;backdrop-filter:none}
+.ring{position:absolute;border-radius:12px;box-shadow:0 0 0 3px white,0 0 0 6px #9a6cff,0 0 0 200vmax #24184845}
+.tour article{position:absolute;width:min(308px,100vw - 24px);background:white;border-radius:20px;box-shadow:0 10px 44px #25134638}
+.tour article:before{content:'';position:absolute;background:white;width:16px;height:16px;transform:rotate(45deg);border-radius:3px}
+.tour [data-side=left]:before{left:-7px;top:calc(var(--pin) - 8px)}
+.tour [data-side=top]:before{top:-7px;left:calc(var(--pin) - 8px)}
+.tour [data-side=bottom]:before{bottom:-7px;left:calc(var(--pin) - 8px)}
+.tour section{position:relative;max-height:inherit;overflow:auto;padding:12px 18px 17px}
+.tour .row:last-child svg{display:none}.tour strong{color:var(--v);font-size:13px}.tour h2{margin:4px 0;font-size:20px}.tour p{font-size:15px;line-height:1.42;margin:7px 0 16px;color:#504965}
+.tour [data-k=close]:empty,.tour .row:first-child button{min-height:32px;padding:5px}
 </style><body><header><div class=logo><svg viewBox="0 0 44 44" stroke="none" style="stroke:none"><rect width="44" height="44" rx="14" fill="#7337e6"/><path fill="#d2ffef" d="M22 4l-7 10h3l-7 8h22l-7-8h3z"/><path d="M8 16l14 10 14-10v18H8Z" fill="white"/><path stroke="#9865ed" d="M8 34l11-10m6 0 11 10"/><path fill="#ffda74" d="M22 3l1.5 3 3.5.5-2.5 2.4.5 3.5-3-1.6-3 1.6.5-3.5L17 6.5l3.5-.5Z"/></svg>Новогодняя почта ИЦ</div></header>
 <main><nav></nav><aside></aside><section id=stage><canvas id=snow></canvas><div id=scene><canvas id=card width=1200 height=1600></canvas></div><div id=status></div><div id=tools></div></section></main><dialog></dialog><div id=toast></div>
 <script>
@@ -94,9 +111,20 @@ P('M0 339Q120 367 300 336V400H0Z','#eeeefe');P('M0 376Q180 337 300 370V400H0Z','
 }
 
 const S=(i,x,y,s,a=0)=>({i,x,y,s,a}),T=(t,x,y,s,color=w,f=1,a=0)=>({t,x,y,s,color,f,a}),templates=[['Свой дизайн',{bg:2,items:[]}]];
-const specs=[
-[0,3,'С Новым\nгодом!',172,172],[1,4,'Загадай желание!',172,172],[2,50,'С наступающим!',170,172],[3,157,'Счастья\nв новом году!',172,172],[4,10,'Пусть чудеса\nслучаются',8,11],[5,5,'Вместе теплее',171,162],[6,82,'Снежного\nнастроения!',79,78],[7,13,'Тепла и уюта!',172,172],[8,97,'За всё, что мы\nсделали вместе',172,172],[9,9,'Спасибо\nза этот год!',162,12],[10,117,'Пусть будет\nвремя на себя',170,170],[11,80,'Ёлка, мандарины\nи никаких встреч!',81,85],[12,158,'С Новым\nгодом!',172,172],[13,6,'Мечты\nсбываются!',172,172],[3,142,'Спасибо\nза поддержку!',172,170],[8,26,'До встречи\nв новом году!',170,170],[5,63,'Побольше\nвдохновения!',171,171],[2,70,'Желаю в 2027-м\nчаще слышать…',172,170],[7,14,'С новым\nсчастьем!',172,172]];
-specs.forEach(([bg,i,t,l,h],j)=>{if(j>=3)bg=3+(j-3)%10;let color=[0,1,4].includes(bg)?w:['#64429d','#38538c','#8d4264','#275d62'][j%4],o=T(t,150,79,j===0?43:31,color,j%3===2?0:1,j%2?0:-4);if(bg===3||bg===4){o.pad='dark';o.color=w}templates.push([t.replace('\n',' '),{bg,items:[o,S(i,150,bg<2?222:243,bg<2?171:184,-4),S(l,45,158,43,-12),S(h,254,bg<2?248:286,43,14)]}])});
+
+const L=(t,x,y,s,c,a=0)=>({...T(t,x,y,s,c||v,3,a),multi:!c});
+function card(name,bg,...items){templates.push([name,{bg,items}])}
+card('С Новым годом!',0,T('С Новым\nгодом!',150,77,43,w,1,-5),S(4,207,212,159,8),S(3,105,227,148,-9),S(9,186,280,73,9),S(1,48,140,51,-16));
+card('Загадай желание!',1,L('Мечтай!',150,64,43,null,-5),S(10,147,207,195),S(12,46,132,54,-13),S(12,251,171,38,19),S(12,228,109,24));
+card('Вместе теплее',9,S(11,62,69,89,-17),S(8,231,53,68,22),T('Вместе',146,149,35,'#90425f',1,-6),L('теплее',151,198,45,'#e74668',-6),S(5,192,290,127,11),S(6,87,291,102,-11));
+card('Каникулы',5,S(26,92,85,134,-6),S(89,206,310,139,7),L('Каникулы!',150,194,35,null,-7),S(79,237,73,72,16),S(79,61,305,64,-15));
+card('Под ёлкой',6,S(77,59,63,92,-14),S(81,135,45,66,8),S(85,226,65,84,12),T('С наступающим!',150,147,28,'#285d58',1),S(80,177,260,184,6),S(78,93,305,107,-5));
+card('Спасибо!',2,L('Спасибо!',148,187,45,null,-8),T('за этот год',161,232,23,'#583591',0,-8),S(13,89,95,115,-15),S(1,221,81,76,15),S(9,210,310,95,15),S(8,78,308,70,-12));
+card('Праздник в ИЦ',4,S(142,105,95,148,-8),S(50,190,228,156,6),L('2027',152,342,52,'#7337e6',-4));
+card('Зимняя прогулка',7,S(82,98,127,163,-8),S(84,224,79,92,14),S(79,211,183,83,8),T('Счастья, снега\nи целый ящик\nмандаринов!',150,286,27,'#28578c',0));
+card('Как в детстве',10,S(213,150,95,179,-6),S(208,151,219,220,4),S(216,83,307,88,-12),S(206,221,306,95,16));
+card('Время чудес',12,T('Пусть в календаре\nостанется место',150,74,21,'#373875',2),L('для чудес',150,139,36,'#7337e6',-5),S(14,183,262,172,8),S(7,70,260,98,-16),S(12,51,190,37,12));
+card('Новый год',8,S(81,53,66,80,-13),S(77,236,96,98,10),L('20\n27',150,179,70,null,-7),S(85,64,245,80,-15),S(84,235,252,95,11),T('С Новым годом!',150,332,28,'#354589',1));
 let doc=clone(templates[1][1]),sel=-1,tab='Шаблоны',group='Праздник',past=[],future=[],zoom=1,drag,anim,tm,ideas=0,mode=0,scroll=0;
 const key='postIC.v2',cur=()=>doc.items[sel],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 try{let a=JSON.parse(localStorage.getItem(key));if(a?.items){a.items=a.items.filter(o=>![128,131,147,148].includes(o.i));if(!backgrounds[a.bg])a.bg=2;doc=a}}catch{}
@@ -186,10 +214,10 @@ panel.querySelectorAll('canvas').forEach(el=>{let i=+el.parentNode.dataset.choic
 function readText(){return {pad:$('#pad')?.value||'off',tint:$('#tint')?.value||'#7337e6',t:$('textarea').value,s:+$('input[type=range]').value,f:$('select')?.selectedIndex??3,color:$('input[type=color]').value,multi:!!$('#multi')?.checked}}
 let lastEdit=0;
 function updateText(){if(cur()?.t==null)return;let now=Date.now();if(now-lastEdit>550)remember();lastEdit=now;Object.assign(cur(),readText());bound(cur());commit()}
-function padPanel(o){return '<label class="padLabel" for="pad">Подложка</label><select id="pad">'+Object.entries({off:'Без подложки',light:'Светлая',dark:'Тёмная',glass:'Стеклянная',matte:'Матовая',color:'Цветная'}).map(([v,n])=>'<option value="'+v+'" '+(o.pad===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label id="tintBox" '+(o.pad==='color'?'':'hidden')+'>Цвет подложки <input type="color" id="tint" value="'+(o.tint||'#7337e6')+'"></label>'}
+function padPanel(o){return '<label class="padLabel" for="pad">Подложка</label><select id="pad">'+Object.entries({off:'Без подложки',light:'Светлая',dark:'Тёмная',glass:'Стеклянная',matte:'Матовая',color:'Цветная'}).map(([v,n])=>'<option value="'+v+'" '+(o.pad===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label id="tintBox" '+(o.pad==='color'?'':'hidden')+'>Цвет подложки <span class="pick"><i style="background:'+(o.tint||'#7337e6')+'"></i>'+svg('color')+'Выбрать</span><input aria-label="Цвет подложки" type="color" id="tint"  value="'+(o.tint||'#7337e6')+'"></label>'}
 panel.oninput=e=>{
 if(e.target.id==='pad'||e.target.id==='tint'){
- let p=$('#pad').value;$('#tintBox').hidden=p!=='color';
+ $('.pick i').style.background=$('#tint').value;let p=$('#pad').value;$('#tintBox').hidden=p!=='color';
  if(p!=='off'){let hex=p==='color'?$('#tint').value:p==='dark'?'#25203d':'#ffffff';
  let lum=h=>[1,3,5].reduce((a,k,i)=>a+parseInt(h.slice(k,k+2),16)*[.299,.587,.114][i],0);
  if(Math.abs(lum(hex)-lum($('.palette input').value))<108)color(lum(hex)>150?'#25203d':'#ffffff')}
@@ -201,12 +229,38 @@ function insert(o){bound(o);change(()=>sel=doc.items.push(o)-1);if(writing())ui(
 function output(){let el=canvas(1800,2400);draw(el.getContext('2d'),doc);return el}
 const png=()=>new Promise(resolve=>output().toBlob(resolve));
 icon.guide='M21.5 12a9.5 9.5 0 11-19 0 9.5 9.5 0 0119 0ZM9.1 9a3 3 0 115 2.2Q12 12.5 12 14M12 17h.01';
-const guideSteps=[['Шаблоны','Выберите открытку','Начните с готового шаблона или чистого листа. В разделе «Фоны» можно поменять рисунок, сохранив все надписи и стикеры.'],['Стикеры','Добавьте стикеры','Выберите коллекцию и нажмите на стикер. Перетащите его на нужное место. Потяните за угол рамки, чтобы изменить размер и поворот.'],['Текст','Напишите поздравление','Дважды нажмите на надпись, чтобы её изменить. В «Тексте» можно добавить подложку, а в «Буквах» — собрать объёмную надпись.'],['png','Отправьте коллеге','Проверьте открытку в предпросмотре вверху. Скачайте PNG и отправьте его в чате. Черновик останется в этом браузере.']];
+
+const guideSteps=[
+['Шаблоны','С чего начать?','Выберите готовую открытку или «Свой дизайн». В шаблоне можно менять каждый элемент.'],
+['Фоны','Выберите фон','Примерьте разные фоны. Все стикеры и надписи останутся на месте.'],
+['Стикеры','Добавьте стикеры','Выберите коллекцию и нажмите на стикер. Потяните за угол рамки, чтобы изменить размер и поворот.'],
+['Текст','Напишите пару слов','Напишите поздравление или выберите готовую идею. Если текст сливается с фоном, добавьте подложку.'],
+['Буквы','Соберите объёмную надпись','Введите имя или короткую фразу. Оставьте буквы разноцветными или задайте им один цвет.'],
+['preview','Проверьте открытку','В предпросмотре вы увидите готовую открытку без рамок редактирования.'],
+['png','Поделитесь открыткой','Скачайте открытку в PNG и отправьте коллеге в чате.']];
 let step=0;
-function guide(n){step=n;let [ic,title,body]=guideSteps[n];
- modal.innerHTML='<div class="row"><div class="teach">'+svg(ic)+'</div><small>Шаг '+(n+1)+' из 4</small>'+B('close','Закрыть')+'</div><h2>'+title+'</h2><p class="instruction">'+body+'</p><div class="row">'+B(n?'prev':'close',n?'Назад':'Пропустить','soft',true)+B(n===3?'close':'next',n===3?'К открытке':'Далее','main',true)+'</div>';
- if(!modal.open)modal.showModal();modal.querySelector('.main').focus();
- try{localStorage.setItem('ic-guide-1','1')}catch{}
+function positionTip(){
+ if(!modal.open||!modal.classList.contains('tour'))return;
+ const key=guideSteps[step][0],el=document.querySelector('[data-k="'+key+'"]'),head=step>=5;
+ if(!head){const nav=$('nav');if(el.offsetTop<nav.scrollTop||el.getBoundingClientRect().bottom>nav.getBoundingClientRect().bottom)el.scrollIntoView({block:'nearest'})}
+ const r=el.getBoundingClientRect(),box=modal.querySelector('article'),ring=modal.querySelector('.ring'),side=head?'top':innerWidth<=740?'bottom':'left';
+ Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+ box.dataset.side=side;
+ box.style.maxHeight=(side==='bottom'?r.top-26:head?innerHeight-r.bottom-26:innerHeight-24)+'px';
+ const W=box.offsetWidth,H=box.offsetHeight,clamp=(n,max)=>Math.max(12,Math.min(n,max-12));
+ const x=side==='left'?r.right+17:clamp(r.left+r.width/2-W/2,innerWidth-W),y=head?r.bottom+16:side==='bottom'?r.top-H-16:clamp(r.top+r.height/2-H/2,innerHeight-H);
+ box.style.left=x+'px';box.style.top=y+'px';
+ box.style.setProperty('--pin',Math.max(18,Math.min((side==='left'?H:W)-18,side==='left'?r.top+r.height/2-y:r.left+r.width/2-x))+'px')
+}
+window.addEventListener('resize',positionTip);
+modal.addEventListener('close',()=>{if(modal.classList.contains('tour')){modal.classList.remove('tour');modal.removeAttribute('aria-labelledby');tab='Шаблоны';ui();$('nav').scrollTop=0;}});
+function guide(n){
+ step=n;let [key,title,body]=guideSteps[n],last=n===guideSteps.length-1;
+ sel=-1;paint();tools();if(tabs.includes(key)){tab=key;ui()}
+ modal.classList.add('tour');modal.setAttribute('aria-labelledby','tipTitle');
+ modal.innerHTML='<div class="ring"></div><article><section><div class="row"><strong>Шаг '+(n+1)+' из '+guideSteps.length+'</strong>'+B('close','Закрыть')+'</div><h2 id="tipTitle">'+title+'</h2><p>'+body+'</p><div class="row">'+B(n?'prev':'close',n?'Назад':'Пропустить','soft',true)+B(last?'close':'next',last?'К шаблонам':'Далее','main',true)+'</div></section></article>';
+ if(!modal.open)modal.showModal();positionTip();modal.querySelector('.main').focus({preventScroll:true});
+ try{localStorage.setItem('ic-guide-2','1')}catch{}
 }
 async function act(k){
 if(k==='guide')return guide(0);if(k==='prev')return guide(step-1);if(k==='next')return guide(step+1);
@@ -266,6 +320,6 @@ new ResizeObserver(fit).observe(scene);
 stage.onpointermove=e=>{if(reduce||drag||e.pointerType!=='mouse')return;let a=stage.getBoundingClientRect();cv.style.transform=e.target===cv||cur()?'none':'rotateY('+((e.clientX-a.left)/a.width-.5)*8+'deg) rotateX('+(0.5-(e.clientY-a.top)/a.height)*6+'deg)'};
 stage.onpointerleave=()=>cv.style.transform='none';
 let last=0;function snowfall(t){if(!reduce)requestAnimationFrame(snowfall);if(t-last<35)return;last=t;let c=snow.getContext('2d'),W=snow.width,H=snow.height;c.clearRect(0,0,W,H);c.fillStyle='#ffffffcf';for(let j=1;j<100;j++){c.beginPath();c.arc((j*.618%1)*W+Math.sin(j+t/1900)*12,(j*97+t*(.008+j%4*.005))%H,.7+j%5*.38,0,7);c.fill()}}
-async function start(){await Promise.all([document.fonts.load('bold 30px "Moscow Sans"'),document.fonts.load('15px "Moscow Sans"'),logo.decode(),...pictures.map(im=>im.decode())]);await outline();prepare();await Promise.all(images.filter((im,i)=>templates.some(t=>t[1].items.some(o=>o.i===i))).map(im=>im.decode()));fit();ui();commit();snowfall(100);try{if(!localStorage.getItem('ic-guide-1'))guide(0)}catch{guide(0)}Promise.allSettled(images.map(im=>im.decode())).then(()=>{paint();})}start()
+async function start(){await Promise.all([document.fonts.load('bold 30px "Moscow Sans"'),document.fonts.load('15px "Moscow Sans"'),logo.decode(),...pictures.map(im=>im.decode())]);await outline();prepare();await Promise.all(images.filter((im,i)=>templates.some(t=>t[1].items.some(o=>o.i===i))).map(im=>im.decode()));fit();ui();commit();snowfall(100);try{if(!localStorage.getItem('ic-guide-2'))guide(0)}catch{guide(0)}Promise.allSettled(images.map(im=>im.decode())).then(()=>{paint();})}start()
 </script></body></html>
 
